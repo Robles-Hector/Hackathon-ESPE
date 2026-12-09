@@ -1,0 +1,52 @@
+# Plan y Resultados de Pruebas — Alerta Niño (Sprint 4)
+
+## 1. Matriz de casos de prueba del MVP
+
+| ID | Caso de prueba | Resultado esperado | Cobertura automatizada |
+| --- | --- | --- | --- |
+| CP01 | GPS habilitado | Obtiene latitud/longitud del dispositivo y consulta clima | `LocationService.getCurrentLocation()` |
+| CP02 | GPS deshabilitado o permiso denegado | Informa al usuario sin bloquear y permite elegir entre 13 ciudades ecuatorianas | `LocationServiceException` + `LocationSelectorSheet` |
+| CP03 | Internet disponible (Open-Meteo HTTP 200) | Parsea clima actual, 72 h horarias y 3 días | `mobile/test/weather_service_test.dart`, `mobile/test/weather_model_test.dart` |
+| CP04 | Internet desconectado / error de red | Lanza `WeatherServiceErrorType.noConnection`, muestra banner de error + botón Reintentar | `mobile/test/weather_service_test.dart` |
+| CP05 | Respuesta HTTP 500 o JSON malformado | Lanza `httpError` / `invalidData` sin cerrar la app | `mobile/test/weather_service_test.dart` |
+| CP06 | Coordenadas fuera de rango | Lanza `invalidCoordinates` antes de llamar a red | `mobile/test/weather_service_test.dart` |
+| CP07 | Pronóstico de lluvia por hora y 3 días | Muestra mm/h, probabilidad % y acumulados de 6 h / 24 h / 72 h | `mobile/test/weather_model_test.dart` + `ForecastScreen` |
+| CP08 | Datos meteorológicos incompletos o nulos | Retorna `RiskLevel.insufficientData` (nunca inventa estado normal ni alerta) | `mobile/test/risk_calculator_test.dart` |
+| CP09 | Lluvia intensa sin alerta oficial | Clasifica máximo como `RiskLevel.elevated` (Naranja), nunca `officialAlert` (Rojo) | `mobile/test/risk_calculator_test.dart` |
+| CP10 | Alerta oficial vigente (INAMHI / SNGR) | Clasifica como `RiskLevel.officialAlert` (Rojo) con `isOfficialAlert == true` e identifica la fuente | `mobile/test/risk_calculator_test.dart` |
+| CP11 | Alerta oficial expirada | Se ignora la alerta vencida y se evalúa el pronóstico normalmente | `mobile/test/risk_calculator_test.dart` |
+| CP12 | Recomendaciones preventivas | Todos los niveles retornan acciones claras y la guía cubre Antes / Durante / Después | `mobile/test/prevention_recommendations_test.dart` |
+
+---
+
+## 2. Evidencia de verificación en vivo contra Open-Meteo
+
+Ejecutada con `python scripts/verify_open_meteo.py` el **2026-12-09 07:39 (America/Guayaquil)**:
+
+```text
+=== Verificación en vivo Open-Meteo (2026-12-09T07:39:29) ===
+[OK] Sangolquí (ESPE)   | Temp:  14.0°C | Hum:  86% | Lluvia: 0.00 mm | Viento:  3.9 km/h | Horas: 72 | Riesgo: Condiciones normales (Verde - experimental)
+[OK] Quito              | Temp:  12.4°C | Hum:  90% | Lluvia: 0.03 mm | Viento:  2.7 km/h | Horas: 72 | Riesgo: Condiciones normales (Verde - experimental)
+[OK] Guayaquil          | Temp:  24.7°C | Hum:  99% | Lluvia: 0.48 mm | Viento:  2.2 km/h | Horas: 72 | Riesgo: Atención elevada (Naranja - experimental)
+[OK] Esmeraldas         | Temp:  25.4°C | Hum:  97% | Lluvia: 0.18 mm | Viento:  5.3 km/h | Horas: 72 | Riesgo: Precaución (Amarillo - experimental)
+[OK] Babahoyo           | Temp:  24.4°C | Hum:  99% | Lluvia: 0.60 mm | Viento:  4.0 km/h | Horas: 72 | Riesgo: Atención elevada (Naranja - experimental)
+
+Resultado final: 5/5 localidades validadas correctamente.
+```
+
+### Observaciones clave
+- Las 5 localidades retornaron HTTP 200, zona horaria `America/Guayaquil`, 72 registros horarios y 3 días de pronóstico.
+- El evaluador experimental diferenció correctamente entre Sierra (Verde) y Costa/Litoral con mayor humedad y lluvia acumulada prevista (Amarillo y Naranja), respetando en todos los casos la regla de no activar alerta oficial Roja sin boletín institucional.
+
+---
+
+## 3. Cómo ejecutar las pruebas Flutter en el equipo de desarrollo
+
+En cualquier máquina con Flutter SDK instalado:
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+```
