@@ -75,38 +75,31 @@ Hackathon-ESPE/
 - **Flutter SDK** (`>= 3.19` / Dart `>= 3.3.0`)
 - Dispositivo físico Android/iOS o emulador configurado (`flutter doctor`)
 
-### 2. Instalar dependencias y generar plataformas nativas (primera vez)
-Si clonas el proyecto por primera vez y deseas generar las carpetas `android/` e `ios/` en tu entorno local:
+### 2. Instalar dependencias y ejecutar la aplicación
+
+Las plataformas `android/` y `web/` ya están generadas (incluyendo permisos de internet y ubicación en `AndroidManifest.xml`):
 
 ```bash
 cd mobile
-flutter create --platforms=android,ios --org ec.edu.espe.alertanino .
 flutter pub get
-```
-
-> **Nota sobre permisos de geolocalización (HU02)**:
-> - En **Android** (`mobile/android/app/src/main/AndroidManifest.xml`), agrega:
->   - `android.permission.INTERNET`
->   - `android.permission.ACCESS_COARSE_LOCATION`
->   - `android.permission.ACCESS_FINE_LOCATION`
-> - En **iOS** (`mobile/ios/Runner/Info.plist`), agrega `NSLocationWhenInUseUsageDescription`.
-> - Incluso sin permisos GPS, la app permite seleccionar manualmente 13 localidades de Ecuador (incluida **Sangolquí – ESPE**, Quito, Guayaquil, Esmeraldas, Portoviejo, Chone, Babahoyo, etc.).
-
-### 3. Ejecutar la aplicación
-
-```bash
-cd mobile
-flutter run
-```
-
-### 4. Ejecutar pruebas
-
-```bash
-# Pruebas unitarias en Flutter/Dart
-cd mobile
 flutter test
+flutter run -d edge   # o flutter run en dispositivo/emulador Android
+```
 
-# Verificación en vivo de Open-Meteo en 5 localidades ecuatorianas (Python 3)
+---
+
+## Organización Scrum del equipo
+
+| Integrante | Rol | Entregables principales |
+| --- | --- | --- |
+| Integrante 1 | Product Owner (PO) | Product Backlog (`T07`), recomendaciones (`T14`), fuentes oficiales (`T19`), pitch (`T24`) |
+| **Integrante 2** *(Héctor Robles)* | Scrum Master / Developer | Repositorio (`T01`), setup Flutter (`T02`), tablero GitHub Projects (`T08`), integración (`T17`) y README (`T23`) |
+| Integrante 3 | Mobile Developer | Estructura y pantallas UI (`T03`, `T04`), geolocalización (`T09`), tarjetas (`T12`), mapa (`T18`) |
+| **Integrante 4** *(Héctor Robles)* | API / Data Developer | Open-Meteo (`T05`, `T06`), clima actual y pronóstico horario (`T10`, `T11`), indicador de riesgo (`T13`, `T20`) |
+
+### 3. Verificación en vivo de Open-Meteo (T05)
+
+```bash
 python scripts/verify_open_meteo.py
 ```
 

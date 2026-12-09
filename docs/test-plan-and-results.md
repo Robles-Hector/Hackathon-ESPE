@@ -1,4 +1,4 @@
-# Plan y Resultados de Pruebas — Alerta Niño (Sprint 4)
+# Plan y Resultados de Pruebas — Alerta Niño (Integrantes 2 y 4)
 
 ## 1. Matriz de casos de prueba del MVP
 

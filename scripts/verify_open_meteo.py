@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de verificación en vivo de la integración con Open-Meteo (Sprint 2 y Sprint 4).
+Script de verificación en vivo de la integración con Open-Meteo (T05 / Integrante 4).
 Valida consultas reales por coordenadas en localidades ecuatorianas y verifica
 la lógica de umbrales del indicador experimental de riesgo.
 """

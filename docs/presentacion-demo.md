@@ -1,4 +1,4 @@
-# Guía de Presentación y Demostración — Alerta Niño (Sprint 4)
+# Guía de Presentación y Demostración — Alerta Niño (Sprint 3 / Entrega Final)
 
 ## 1. Estructura recomendada del pitch (5 minutos)
 
