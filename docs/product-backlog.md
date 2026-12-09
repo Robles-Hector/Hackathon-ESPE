@@ -24,7 +24,7 @@
 | **T05** | Investigar y probar Open-Meteo | **Integrante 4** | ✅ Completada (`docs/api-documentation.md` + `scripts/verify_open_meteo.py`) |
 | **T06** | Crear servicio meteorológico (`WeatherService` + `WeatherData`) | **Integrante 4** | ✅ Completada (con pruebas `MockClient`) |
 | T07 | Definir historias y criterios de aceptación | Integrante 1 | Pendiente validación PO |
-| **T08** | Configurar tablero GitHub Projects (`Alerta Niño – Scrum Board`) | **Integrante 2** | 🔄 En configuración en GitHub |
+| **T08** | Configurar tablero GitHub Projects (`Alerta Niño – Scrum Board`) | **Integrante 2** | ✅ Completada ([Tablero Scrum](https://github.com/users/Robles-Hector/projects/1)) |
 
 ---
 
