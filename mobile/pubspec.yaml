@@ -1,0 +1,24 @@
+name: alerta_nino
+description: >-
+  Alerta Niño - Aplicación móvil Flutter para monitoreo meteorológico,
+  pronóstico de lluvias y prevención ante el Fenómeno de El Niño en Ecuador.
+publish_to: 'none'
+version: 0.2.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  geolocator: ^13.0.1
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

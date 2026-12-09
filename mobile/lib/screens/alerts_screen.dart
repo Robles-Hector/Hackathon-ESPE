@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+
+import '../models/official_alert_model.dart';
+import '../models/risk_assessment_model.dart';
+import '../services/official_sources_service.dart';
+import '../utils/prevention_recommendations.dart';
+import '../widgets/risk_indicator.dart';
+
+/// Pantalla de alertas oficiales, indicador experimental y prevención (HU05, HU06, HU09).
+class AlertsScreen extends StatelessWidget {
+  final RiskAssessment riskAssessment;
+  final List<OfficialAlert> officialAlerts;
+  final OfficialSourcesService officialSourcesService;
+
+  const AlertsScreen({
+    super.key,
+    required this.riskAssessment,
+    required this.officialAlerts,
+    required this.officialSourcesService,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final immediateActions =
+        PreventionRecommendations.immediateActionsFor(riskAssessment.level);
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          'Alertas oficiales (Ecuador)',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (officialAlerts.isEmpty)
+          Card(
+            elevation: 0,
+            color: theme.colorScheme.surfaceContainerHighest.withAlpha(110),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.verified_user_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      officialSourcesService.hasLiveOfficialFeed
+                          ? 'No existen alertas oficiales vigentes para esta zona.'
+                          : 'Este MVP aún no cuenta con conexión API directa a los visores oficiales. '
+                              'Por seguridad, no se muestran alertas oficiales simuladas. '
+                              'Verifica siempre los boletines oficiales en los portales del INAMHI y la SNGR.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          ...officialAlerts.map(
+            (alert) => Card(
+              elevation: 0,
+              color: const Color(0xFFFFEBEE),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Color(0xFFC62828)),
+              ),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.campaign,
+                  color: Color(0xFFB71C1C),
+                ),
+                title: Text(
+                  '${alert.sourceName}: ${alert.title}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(alert.description),
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        ...officialSourcesService.officialReferences.map(
+          (ref) => Card(
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: theme.colorScheme.primaryContainer,
+                child: Text(
+                  ref.acronym.substring(0, 2),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              title: Text(
+                '${ref.acronym} — ${ref.name}',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  Text(ref.description),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    ref.portalUrl,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Evaluación meteorológica experimental',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        RiskIndicator(assessment: riskAssessment),
+        const SizedBox(height: 16),
+        Text(
+          'Acciones recomendadas ahora',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: immediateActions
+                  .map(
+                    (action) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(action)),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Guía comunitaria de prevención',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...PreventionRecommendations.fullCommunityGuide.map(
+          (section) => Card(
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: ExpansionTile(
+              title: Text(
+                section.phase,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              children: section.items
+                  .map(
+                    (tip) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('• '),
+                          Expanded(child: Text(tip)),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          elevation: 0,
+          color: Colors.blueGrey.shade50,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const ListTile(
+            leading: Icon(Icons.emergency_outlined, color: Colors.red),
+            title: Text(
+              'Emergencias en Ecuador: ECU 911',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              'Ante inundaciones, deslizamientos o riesgo inminente, comuníquese inmediatamente al 9-1-1.',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
