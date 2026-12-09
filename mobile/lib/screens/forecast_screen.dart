@@ -99,7 +99,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              height: 136,
+              height: 162,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: data.daily.length,
@@ -154,7 +154,7 @@ class _DailySummaryTile extends StatelessWidget {
     final dateLabel = DateFormat('dd/MM').format(day.date);
 
     return Container(
-      width: 138,
+      width: 148,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withAlpha(110),

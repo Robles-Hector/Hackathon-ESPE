@@ -40,9 +40,21 @@ Resultado final: 5/5 localidades validadas correctamente.
 
 ---
 
-## 3. Cómo ejecutar las pruebas Flutter en el equipo de desarrollo
+## 3. Evidencia de pruebas unitarias y de widgets Flutter (`flutter test`)
 
-En cualquier máquina con Flutter SDK instalado:
+Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-09**:
+
+```text
+00:00 +18: All tests passed!
+```
+
+- `mobile/test/prevention_recommendations_test.dart` — 2/2 pruebas aprobadas
+- `mobile/test/risk_calculator_test.dart` — 7/7 pruebas aprobadas
+- `mobile/test/weather_model_test.dart` — 2/2 pruebas aprobadas
+- `mobile/test/weather_service_test.dart` — 6/6 pruebas aprobadas
+- `mobile/test/widget_test.dart` — 1/1 prueba de integración de pantallas (Inicio, Pronóstico y Alertas) aprobada sin errores de layout
+
+Para volver a ejecutarlas en cualquier equipo con Flutter SDK:
 
 ```bash
 cd mobile

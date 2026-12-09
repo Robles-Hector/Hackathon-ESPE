@@ -126,38 +126,38 @@ class RiskIndicator extends StatelessWidget {
   _RiskPalette _paletteFor(RiskLevel level) {
     switch (level) {
       case RiskLevel.normal:
-        return _RiskPalette(
-          background: const Color(0xFFEAF7EE),
-          border: const Color(0xFF2E7D32),
-          foreground: const Color(0xFF1B5E20),
+        return const _RiskPalette(
+          background: Color(0xFFEAF7EE),
+          border: Color(0xFF2E7D32),
+          foreground: Color(0xFF1B5E20),
           icon: Icons.check_circle_outline,
         );
       case RiskLevel.caution:
-        return _RiskPalette(
-          background: const Color(0xFFFFF8E1),
-          border: const Color(0xFFF9A825),
-          foreground: const Color(0xFF8D5B00),
+        return const _RiskPalette(
+          background: Color(0xFFFFF8E1),
+          border: Color(0xFFF9A825),
+          foreground: Color(0xFF8D5B00),
           icon: Icons.warning_amber_rounded,
         );
       case RiskLevel.elevated:
-        return _RiskPalette(
-          background: const Color(0xFFFFF0E0),
-          border: const Color(0xFFE65100),
-          foreground: const Color(0xFFBF360C),
+        return const _RiskPalette(
+          background: Color(0xFFFFF0E0),
+          border: Color(0xFFE65100),
+          foreground: Color(0xFFBF360C),
           icon: Icons.flood_outlined,
         );
       case RiskLevel.officialAlert:
-        return _RiskPalette(
-          background: const Color(0xFFFFEBEE),
-          border: const Color(0xFFC62828),
-          foreground: const Color(0xFFB71C1C),
+        return const _RiskPalette(
+          background: Color(0xFFFFEBEE),
+          border: Color(0xFFC62828),
+          foreground: Color(0xFFB71C1C),
           icon: Icons.campaign_outlined,
         );
       case RiskLevel.insufficientData:
-        return _RiskPalette(
-          background: const Color(0xFFF1F5F9),
-          border: const Color(0xFF64748B),
-          foreground: const Color(0xFF334155),
+        return const _RiskPalette(
+          background: Color(0xFFF1F5F9),
+          border: Color(0xFF64748B),
+          foreground: Color(0xFF334155),
           icon: Icons.info_outline,
         );
     }
