@@ -149,7 +149,7 @@ class RiskCalculator {
       );
     }
     if (windSpeed != null && windSpeed >= thresholds.elevatedWindSpeedKmh) {
-      elevatedReasons.add(
+      cautionReasons.add(
         'Viento fuerte registrado (${windSpeed.toStringAsFixed(1)} km/h).',
       );
     }
