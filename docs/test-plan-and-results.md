@@ -16,6 +16,7 @@
 | CP10 | Alerta oficial vigente (INAMHI / SNGR) | Clasifica como `RiskLevel.officialAlert` (Rojo) con `isOfficialAlert == true` e identifica la fuente | `mobile/test/risk_calculator_test.dart` |
 | CP11 | Alerta oficial expirada | Se ignora la alerta vencida y se evalúa el pronóstico normalmente | `mobile/test/risk_calculator_test.dart` |
 | CP12 | Recomendaciones preventivas | Todos los niveles retornan acciones claras y la guía cubre Antes / Durante / Después | `mobile/test/prevention_recommendations_test.dart` |
+| CP13 | Viento fuerte (`>= 45 km/h`) sin lluvia relevante | Clasifica como `RiskLevel.caution` (Amarillo) y **no** activa `RiskLevel.elevated` (Naranja) | `mobile/test/risk_calculator_test.dart` |
 
 ---
 
@@ -42,14 +43,14 @@ Resultado final: 5/5 localidades validadas correctamente.
 
 ## 3. Evidencia de pruebas unitarias y de widgets Flutter (`flutter test`)
 
-Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-09**:
+Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-10** (incluyendo prueba de viento fuerte tras PR #15):
 
 ```text
-00:00 +18: All tests passed!
+00:00 +19: All tests passed!
 ```
 
 - `mobile/test/prevention_recommendations_test.dart` — 2/2 pruebas aprobadas
-- `mobile/test/risk_calculator_test.dart` — 7/7 pruebas aprobadas
+- `mobile/test/risk_calculator_test.dart` — 8/8 pruebas aprobadas (incluye CP13: viento fuerte sin lluvia → precaución)
 - `mobile/test/weather_model_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/weather_service_test.dart` — 6/6 pruebas aprobadas
 - `mobile/test/widget_test.dart` — 1/1 prueba de integración de pantallas (Inicio, Pronóstico y Alertas) aprobada sin errores de layout

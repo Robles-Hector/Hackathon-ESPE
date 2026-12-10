@@ -93,9 +93,9 @@ flutter run -d edge   # o flutter run en dispositivo/emulador Android
 | Integrante | Rol | Entregables principales |
 | --- | --- | --- |
 | Integrante 1 | Product Owner (PO) | Product Backlog (`T07`), recomendaciones (`T14`), fuentes oficiales (`T19`), pitch (`T24`) |
-| **Integrante 2** *(Héctor Robles)* | Scrum Master / Developer | Repositorio (`T01`), setup Flutter (`T02`), tablero GitHub Projects (`T08`), integración (`T17`) y README (`T23`) |
+| Integrante 2 | Scrum Master / Developer | Repositorio (`T01`), setup Flutter (`T02`), tablero GitHub Projects (`T08`), integración (`T17`) y README (`T23`) |
 | Integrante 3 | Mobile Developer | Estructura y pantallas UI (`T03`, `T04`), geolocalización (`T09`), tarjetas (`T12`), mapa (`T18`) |
-| **Integrante 4** *(Héctor Robles)* | API / Data Developer | Open-Meteo (`T05`, `T06`), clima actual y pronóstico horario (`T10`, `T11`), indicador de riesgo (`T13`, `T20`) |
+| Integrante 4 | API / Data Developer | Open-Meteo (`T05`, `T06`), clima actual y pronóstico horario (`T10`, `T11`), indicador de riesgo (`T13`, `T20`) |
 
 ### 3. Verificación en vivo de Open-Meteo (T05)
 
