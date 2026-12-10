@@ -103,6 +103,34 @@ void main() {
       expect(result.isOfficialAlert, isFalse);
     });
 
+    test('clasifica viento fuerte sin lluvia relevante como precaución (Amarillo) y no atención elevada (Naranja)', () {
+      final windyDryWeather = _buildWeather(
+        currentPrecip: 0.0,
+        wind: 55.0,
+        hourly: List.generate(
+          6,
+          (i) => HourlyForecast(
+            time: refTime.add(Duration(hours: i)),
+            precipitation: 0.0,
+            precipitationProbability: 15,
+          ),
+        ),
+      );
+
+      final result = calculator.evaluate(
+        weatherData: windyDryWeather,
+        referenceTime: refTime,
+      );
+
+      expect(result.level, RiskLevel.caution);
+      expect(result.level, isNot(RiskLevel.elevated));
+      expect(result.isOfficialAlert, isFalse);
+      expect(
+        result.factors.any((f) => f.toLowerCase().contains('viento fuerte')),
+        isTrue,
+      );
+    });
+
     test('clasifica atención elevada (Naranja) y NUNCA alerta roja solo por lluvia de Open-Meteo', () {
       final heavyRain = _buildWeather(
         currentPrecip: 12.0,

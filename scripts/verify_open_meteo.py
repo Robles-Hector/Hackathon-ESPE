@@ -80,7 +80,6 @@ def evaluate_experimental_risk(data: dict) -> str:
         or peak_6h >= 10.0
         or acc_6h >= 20.0
         or acc_24h >= 45.0
-        or wind >= 45.0
     ):
         return "Atención elevada (Naranja - experimental)"
     if (
@@ -88,6 +87,7 @@ def evaluate_experimental_risk(data: dict) -> str:
         or acc_6h >= 5.0
         or acc_24h >= 15.0
         or max_prob_6h >= 60
+        or wind >= 45.0
     ):
         return "Precaución (Amarillo - experimental)"
     return "Condiciones normales (Verde - experimental)"

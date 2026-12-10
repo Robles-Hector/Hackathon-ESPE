@@ -82,3 +82,20 @@ GET https://api.open-meteo.com/v1/forecast?latitude=-0.1807&longitude=-78.4678&c
 | **SNGR** (Secretaría Nacional de Gestión de Riesgos) | https://www.gestionderiesgos.gob.ec/monitoreo-de-inundaciones/ | Mapas de amenaza por inundación y alertas oficiales por cantón |
 
 > **Nota técnica**: La existencia de visores web oficiales no garantiza una API pública abierta. Por ello, `OfficialSourcesService` mantiene explícitamente `hasLiveOfficialFeed = false` en el MVP, muestra los portales oficiales para verificación humana y **nunca simula ni inventa alertas oficiales**.
+
+---
+
+## 3. Justificación de los umbrales del indicador experimental (`RiskThresholds`)
+
+Los valores configurados en `mobile/lib/models/risk_assessment_model.dart` son **umbrales experimentales provisionales** pensados para el MVP del hackathon, inspirados en rangos meteorológicos de intensidad de precipitación (OMM/WMO) y escala de viento Beaufort, sujetos a calibración futura con datos históricos del **INAMHI** y mapas de amenaza de la **SNGR**:
+
+| Nivel experimental | Variable | Umbral inicial | Justificación técnica provisional |
+| --- | --- | :---: | --- |
+| **Precaución (Amarillo)** | Precipitación actual | `>= 0.5 mm` | Señala inicio de lluvia perceptible que amerita seguimiento. |
+| **Precaución (Amarillo)** | Acumulado 6 h / 24 h | `>= 5.0 mm` / `>= 15.0 mm` | Lluvia ligera-moderada sostenida que puede generar encharcamientos menores. |
+| **Precaución (Amarillo)** | Probabilidad máx. (6 h) | `>= 60 %` | Alta probabilidad de precipitación en el corto plazo. |
+| **Precaución (Amarillo)** | Viento sostenido (`10 m`) | `>= 45.0 km/h` | Viento fuerte (Beaufort 6+); tras el **PR #15** se clasifica como precaución y **no** activa Naranja por sí solo sin lluvia significativa. |
+| **Atención elevada (Naranja)** | Precipitación actual / Pico horario (6 h) | `>= 7.5 mm` / `>= 10.0 mm/h` | Rango meteorológico de lluvia fuerte (`> 7.6–10 mm/h`), con potencial de escorrentía rápida en drenajes urbanos y quebradas. |
+| **Atención elevada (Naranja)** | Acumulado 6 h / 24 h | `>= 20.0 mm` / `>= 45.0 mm` | Acumulación significativa en ventanas cortas/diarias capaz de saturar suelos en zonas vulnerables durante El Niño. |
+| **Alerta oficial (Rojo)** | Boletín oficial vigente | Solo `OfficialAlert` | **Nunca** se dispara con Open-Meteo; exige fuente oficial vigente (INAMHI / SNGR). |
+| **Sin información** | Datos nulos o incompletos | Faltan entradas clave | Evita mostrar un nivel verde falso ante fallos de red o respuestas parciales. |

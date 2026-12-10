@@ -15,8 +15,27 @@ enum RiskLevel {
 
 /// Umbrales configurables para el indicador experimental de condiciones.
 ///
-/// Estos valores son parámetros iniciales configurables para el MVP del hackathon
-/// y deben calibrarse con datos históricos locales e hidrológicos (INAMHI / SNGR).
+/// Justificación inicial de referencia (provisional para MVP del hackathon):
+/// - **Precaución (Amarillo)**:
+///   - `cautionCurrentRainMm = 0.5 mm`: inicio de lluvia perceptible/continua.
+///   - `cautionAccumulated6hMm = 5.0 mm` / `cautionAccumulated24hMm = 15.0 mm`:
+///     acumulación ligera-moderada que justifica seguimiento en zonas urbanas con
+///     drenaje sensible.
+///   - `cautionProbabilityPercent = 60%`: alta probabilidad de lluvia en 6 h.
+///   - `elevatedWindSpeedKmh = 45.0 km/h`: ráfaga/viento fuerte sostenido
+///     (escala Beaufort 6+), evaluado como factor de precaución (PR #15) y no
+///     como detonante independiente de riesgo elevado de inundación.
+/// - **Atención elevada (Naranja)**:
+///   - `elevatedCurrentRainMm = 7.5 mm` / `elevatedPeakHourlyMm = 10.0 mm/h`:
+///     lluvia fuerte según rangos meteorológicos de intensidad horaria (OMM/WMO,
+///     > 7.6–10 mm/h), capaz de generar escorrentía rápida y encharcamientos.
+///   - `elevatedAccumulated6hMm = 20.0 mm` / `elevatedAccumulated24hMm = 45.0 mm`:
+///     acumulación importante en ventanas cortas y diarias que puede saturar
+///     suelos o alcantarillado en sectores vulnerables de Costa y Sierra.
+///
+/// IMPORTANTE: Son parámetros experimentales configurables. No sustituyen un
+/// modelo hidrológico ni deben calibrarse sin series históricas del INAMHI y
+/// mapas de susceptibilidad de la SNGR.
 class RiskThresholds {
   final double cautionCurrentRainMm;
   final double cautionAccumulated6hMm;
