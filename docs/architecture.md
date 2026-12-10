@@ -32,8 +32,8 @@ flowchart TD
 4. **Evaluación de condiciones**: `RiskCalculator.evaluate()` combina `WeatherData` y `List<OfficialAlert>`:
    - Si existe una `OfficialAlert` vigente → `RiskLevel.officialAlert` (**Rojo**).
    - Si `weatherData` es nulo o incompleto → `RiskLevel.insufficientData` (**Sin información suficiente**).
-   - Si supera umbrales experimentales de lluvia intensa/acumulada o viento → `RiskLevel.elevated` (**Naranja**).
-   - Si supera umbrales de lluvia prevista o probabilidad alta → `RiskLevel.caution` (**Amarillo**).
+   - Si supera umbrales experimentales de lluvia intensa o acumulada (actual, pico horario, 6 h o 24 h) → `RiskLevel.elevated` (**Naranja**).
+   - Si supera umbrales de lluvia prevista, probabilidad alta o viento fuerte sostenido (`>= 45 km/h`) → `RiskLevel.caution` (**Amarillo**). *(El viento fuerte por sí solo no activa el nivel naranja de riesgo de inundación.)*
    - Caso contrario → `RiskLevel.normal` (**Verde**).
 5. **Presentación y prevención**: `HomeScreen`, `ForecastScreen` y `AlertsScreen` muestran tarjetas meteorológicas, pronóstico por hora/día, indicador explicable con sus factores y recomendaciones preventivas contextuales.
 
