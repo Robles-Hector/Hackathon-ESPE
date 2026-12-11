@@ -7,6 +7,7 @@ import 'models/weather_model.dart';
 import 'screens/alerts_screen.dart';
 import 'screens/forecast_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/risk_map_screen.dart';
 import 'services/location_service.dart';
 import 'services/official_sources_service.dart';
 import 'services/weather_service.dart';
@@ -22,12 +23,14 @@ class AlertaNinoApp extends StatelessWidget {
   final WeatherService? weatherService;
   final LocationService? locationService;
   final OfficialSourcesService? officialSourcesService;
+  final bool showMapTiles;
 
   const AlertaNinoApp({
     super.key,
     this.weatherService,
     this.locationService,
     this.officialSourcesService,
+    this.showMapTiles = true,
   });
 
   @override
@@ -46,6 +49,7 @@ class AlertaNinoApp extends StatelessWidget {
         weatherService: weatherService,
         locationService: locationService,
         officialSourcesService: officialSourcesService,
+        showMapTiles: showMapTiles,
       ),
     );
   }
@@ -55,12 +59,14 @@ class MainShell extends StatefulWidget {
   final WeatherService? weatherService;
   final LocationService? locationService;
   final OfficialSourcesService? officialSourcesService;
+  final bool showMapTiles;
 
   const MainShell({
     super.key,
     this.weatherService,
     this.locationService,
     this.officialSourcesService,
+    this.showMapTiles = true,
   });
 
   @override
@@ -209,6 +215,20 @@ class _MainShellState extends State<MainShell> {
         isLoading: _isLoading,
         onRefresh: () => _loadDataForLocation(_currentLocation),
       ),
+      RiskMapScreen(
+        location: _currentLocation,
+        weatherData: _weatherData,
+        riskAssessment: _riskAssessment,
+        isLoading: _isLoading,
+        showTileLayer: widget.showMapTiles,
+        onSelectLocation: _loadDataForLocation,
+        onRequestGps: _useCurrentGpsLocation,
+        onViewHomeDetails: () {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        },
+      ),
       AlertsScreen(
         riskAssessment: _riskAssessment,
         officialAlerts: _officialAlerts,
@@ -255,6 +275,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.water_drop_outlined),
             selectedIcon: Icon(Icons.water_drop),
             label: 'Pronóstico',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Mapa',
           ),
           NavigationDestination(
             icon: Icon(Icons.shield_outlined),
