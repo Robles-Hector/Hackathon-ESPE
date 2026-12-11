@@ -3,29 +3,34 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../models/community_report_model.dart';
 import '../models/location_model.dart';
 import '../models/risk_assessment_model.dart';
 import '../models/weather_model.dart';
 import '../utils/ecuador_locations.dart';
 import '../utils/vulnerable_zones_reference.dart';
+import '../widgets/vulnerable_zones_sheet.dart';
 
-/// Pantalla de mapa interactivo con OpenStreetMap (HU07 y referencia HU08).
+/// Pantalla de mapa interactivo con OpenStreetMap (HU07, HU08 y pines HU10).
 ///
 /// Permite:
 /// - Visualizar la ubicación actual (GPS o localidad seleccionada) con un halo
 ///   del color del indicador experimental vigente.
 /// - Tocar cualquiera de las 13 localidades ecuatorianas o cualquier punto del
 ///   mapa para consultar su clima y riesgo en Open-Meteo al instante.
-/// - Activar/desactivar zonas referenciales históricas de El Niño (claramente
-///   diferenciadas de las capas oficiales de la SNGR) y abrir el visor oficial.
+/// - Activar/desactivar y consultar zonas referenciales históricas de El Niño
+///   (claramente diferenciadas de las capas oficiales de la SNGR) y abrir el visor oficial.
+/// - Visualizar y registrar reportes ciudadanos locales (HU10).
 class RiskMapScreen extends StatefulWidget {
   final AppLocation location;
   final WeatherData? weatherData;
   final RiskAssessment riskAssessment;
+  final List<CommunityReport> communityReports;
   final bool isLoading;
   final ValueChanged<AppLocation> onSelectLocation;
   final VoidCallback onRequestGps;
   final VoidCallback onViewHomeDetails;
+  final VoidCallback? onOpenReportForm;
   final bool showTileLayer;
   final Future<bool> Function(Uri uri)? onOpenOfficialMap;
 
@@ -34,10 +39,12 @@ class RiskMapScreen extends StatefulWidget {
     required this.location,
     required this.weatherData,
     required this.riskAssessment,
+    this.communityReports = const [],
     required this.isLoading,
     required this.onSelectLocation,
     required this.onRequestGps,
     required this.onViewHomeDetails,
+    this.onOpenReportForm,
     this.showTileLayer = true,
     this.onOpenOfficialMap,
   });
@@ -91,6 +98,29 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
         ),
       );
     }
+  }
+
+  void _openVulnerableZonesSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => VulnerableZonesSheet(
+        onSelectZoneLocation: widget.onSelectLocation,
+        onOpenOfficialSngrMap: _openSngrMap,
+      ),
+    );
+  }
+
+  void _showCommunityReportDetails(CommunityReport report) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Reporte ciudadano (no oficial) en ${report.displayLocation}: '
+          '${report.severity.label} — ${report.description}',
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
   }
 
   void _handleMapTap(TapPosition tapPosition, LatLng point) {
@@ -228,6 +258,38 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
             ),
           ),
         ),
+      ...widget.communityReports.map(
+        (report) => Marker(
+          point: LatLng(report.latitude, report.longitude),
+          width: 40,
+          height: 40,
+          child: Tooltip(
+            message: 'Reporte ciudadano: ${report.severity.label}',
+            child: GestureDetector(
+              onTap: () => _showCommunityReportDetails(report),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.purple.shade700,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.report_problem_outlined,
+                  size: 20,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     ];
 
     return Stack(
@@ -285,6 +347,13 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
                 },
               ),
               ActionChip(
+                avatar: const Icon(Icons.list_alt, size: 18),
+                label: Text(
+                  'Zonas (${EcuadorVulnerableZones.referenceZones.length})',
+                ),
+                onPressed: _openVulnerableZonesSheet,
+              ),
+              ActionChip(
                 avatar: const Icon(Icons.public, size: 18),
                 label: const Text('Ver Ecuador'),
                 onPressed: _fitEcuador,
@@ -292,12 +361,23 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
             ],
           ),
         ),
-        // Botones flotantes a la derecha (Centrar y GPS)
+        // Botones flotantes a la derecha (Reportar, Centrar y GPS)
         Positioned(
           right: 12,
           bottom: 196,
           child: Column(
             children: [
+              if (widget.onOpenReportForm != null) ...[
+                FloatingActionButton.small(
+                  heroTag: 'map_report_btn',
+                  tooltip: 'Reportar inundación (HU10)',
+                  backgroundColor: Colors.purple.shade700,
+                  foregroundColor: Colors.white,
+                  onPressed: widget.onOpenReportForm,
+                  child: const Icon(Icons.add_alert_outlined),
+                ),
+                const SizedBox(height: 8),
+              ],
               FloatingActionButton.small(
                 heroTag: 'map_center_btn',
                 tooltip: 'Centrar en localidad actual',

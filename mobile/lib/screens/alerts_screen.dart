@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../models/alert_preferences_model.dart';
+import '../models/community_report_model.dart';
 import '../models/official_alert_model.dart';
 import '../models/risk_assessment_model.dart';
 import '../services/official_sources_service.dart';
 import '../utils/prevention_recommendations.dart';
 import '../widgets/risk_indicator.dart';
 
-/// Pantalla de alertas oficiales, indicador experimental y prevención (HU05, HU06, HU09).
+/// Pantalla de alertas oficiales, indicador experimental, reportes comunitarios
+/// (HU10), configuración de avisos preventivos locales (HU11) y guía de prevención.
 class AlertsScreen extends StatelessWidget {
   final RiskAssessment riskAssessment;
   final List<OfficialAlert> officialAlerts;
   final OfficialSourcesService officialSourcesService;
+  final List<CommunityReport> communityReports;
+  final AlertPreferences alertPreferences;
+  final VoidCallback? onOpenReportForm;
+  final ValueChanged<String>? onDeleteReport;
+  final ValueChanged<AlertPreferences>? onUpdateAlertPreferences;
   final Future<bool> Function(Uri uri)? onOpenPortal;
 
   const AlertsScreen({
@@ -19,6 +28,11 @@ class AlertsScreen extends StatelessWidget {
     required this.riskAssessment,
     required this.officialAlerts,
     required this.officialSourcesService,
+    this.communityReports = const [],
+    this.alertPreferences = const AlertPreferences(),
+    this.onOpenReportForm,
+    this.onDeleteReport,
+    this.onUpdateAlertPreferences,
     this.onOpenPortal,
   });
 
@@ -79,7 +93,7 @@ class AlertsScreen extends StatelessWidget {
                           ? 'No existen alertas oficiales vigentes para esta zona.'
                           : 'Este MVP aún no cuenta con conexión API directa a los visores oficiales. '
                               'Por seguridad, no se muestran alertas oficiales simuladas. '
-                              'Verifica siempre los boletines oficiales en los portales del INAMHI y la SNGR.',
+                              'Toca los portales oficiales abajo para verificar boletines del INAMHI y la SNGR.',
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -176,6 +190,150 @@ class AlertsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         RiskIndicator(assessment: riskAssessment),
+        const SizedBox(height: 16),
+        Text(
+          'Avisos preventivos locales (HU11)',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Column(
+            children: [
+              SwitchListTile(
+                title: const Text('Activar avisos preventivos en la app'),
+                subtitle: const Text(
+                  'Muestra alertas locales al consultar condiciones elevadas. '
+                  'Las notificaciones push remotas requieren servidor/Firebase.',
+                ),
+                value: alertPreferences.enabled,
+                onChanged: onUpdateAlertPreferences == null
+                    ? null
+                    : (val) => onUpdateAlertPreferences!(
+                          alertPreferences.copyWith(enabled: val),
+                        ),
+              ),
+              if (alertPreferences.enabled) ...[
+                const Divider(height: 1),
+                SwitchListTile(
+                  title: const Text('Avisar en Precaución (Amarillo)'),
+                  value: alertPreferences.notifyOnCaution,
+                  onChanged: onUpdateAlertPreferences == null
+                      ? null
+                      : (val) => onUpdateAlertPreferences!(
+                            alertPreferences.copyWith(notifyOnCaution: val),
+                          ),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  title: const Text('Avisar en Atención elevada (Naranja)'),
+                  value: alertPreferences.notifyOnElevated,
+                  onChanged: onUpdateAlertPreferences == null
+                      ? null
+                      : (val) => onUpdateAlertPreferences!(
+                            alertPreferences.copyWith(notifyOnElevated: val),
+                          ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'Reportes comunitarios (HU10)',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            if (onOpenReportForm != null)
+              FilledButton.tonalIcon(
+                onPressed: onOpenReportForm,
+                icon: const Icon(Icons.add_alert_outlined, size: 18),
+                label: const Text('Reportar'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Los reportes ciudadanos son locales/colaborativos y se muestran '
+          'separados de las alertas oficiales del INAMHI y SNGR.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (communityReports.isEmpty)
+          Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: const ListTile(
+              leading: Icon(Icons.campaign_outlined),
+              title: Text('Sin reportes comunitarios registrados'),
+              subtitle: Text(
+                'Usa el botón "Reportar" para registrar anegamientos o crecidas en tu sector.',
+              ),
+            ),
+          )
+        else
+          ...communityReports.map(
+            (report) => Card(
+              elevation: 0,
+              margin: const EdgeInsets.only(bottom: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: Colors.purple.shade200),
+              ),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.purple.shade50,
+                  child: Icon(
+                    Icons.report_problem_outlined,
+                    color: Colors.purple.shade700,
+                  ),
+                ),
+                title: Text(
+                  '${report.displayLocation} · ${report.severity.label}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    Text(report.description),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Reporte ciudadano (no oficial) · '
+                      '${DateFormat('dd/MM HH:mm').format(report.createdAt)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.purple.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+                trailing: onDeleteReport == null
+                    ? null
+                    : IconButton(
+                        tooltip: 'Eliminar reporte',
+                        onPressed: () => onDeleteReport!(report.id),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         Text(
           'Acciones recomendadas ahora',
