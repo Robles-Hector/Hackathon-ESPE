@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../models/location_model.dart';
+import '../models/query_history_model.dart';
 import '../utils/ecuador_locations.dart';
 
-/// Hoja modal para elegir una localidad de Ecuador manualmente o usar GPS (HU02).
+/// Hoja modal para elegir una localidad de Ecuador manualmente, usar GPS (HU02)
+/// o volver a una consulta reciente del historial.
 class LocationSelectorSheet extends StatelessWidget {
   final AppLocation currentLocation;
+  final List<QueryHistoryEntry> recentQueries;
   final ValueChanged<AppLocation> onSelectLocation;
   final VoidCallback onUseGps;
 
   const LocationSelectorSheet({
     super.key,
     required this.currentLocation,
+    this.recentQueries = const [],
     required this.onSelectLocation,
     required this.onUseGps,
   });
@@ -56,6 +61,42 @@ class LocationSelectorSheet extends StatelessWidget {
                 label: const Text('Usar mi ubicación actual (GPS)'),
               ),
             ),
+            if (recentQueries.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Consultas recientes',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 42,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: recentQueries.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final entry = recentQueries[index];
+                    final tempLabel = entry.temperature2m != null
+                        ? ' · ${entry.temperature2m!.toStringAsFixed(0)}°C'
+                        : '';
+                    final timeLabel =
+                        DateFormat('HH:mm').format(entry.consultedAt);
+                    return ActionChip(
+                      avatar: const Icon(Icons.history, size: 16),
+                      label: Text(
+                        '${entry.location.name}$tempLabel ($timeLabel)',
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onSelectLocation(entry.location);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
               'Localidades de Ecuador',

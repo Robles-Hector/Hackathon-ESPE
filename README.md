@@ -50,7 +50,8 @@ Hackathon-ESPE/
     │   │   ├── ecuador_locations.dart
     │   │   ├── weather_code_mapper.dart
     │   │   ├── risk_calculator.dart
-    │   │   └── prevention_recommendations.dart
+    │   │   ├── prevention_recommendations.dart
+    │   │   └── vulnerable_zones_reference.dart
     │   ├── widgets/
     │   │   ├── weather_card.dart
     │   │   ├── forecast_card.dart
@@ -59,12 +60,15 @@ Hackathon-ESPE/
     │   └── screens/
     │       ├── home_screen.dart
     │       ├── forecast_screen.dart
+    │       ├── risk_map_screen.dart
     │       └── alerts_screen.dart
     └── test/
+        ├── location_service_test.dart
         ├── weather_model_test.dart
         ├── weather_service_test.dart
         ├── risk_calculator_test.dart
-        └── prevention_recommendations_test.dart
+        ├── prevention_recommendations_test.dart
+        └── widget_test.dart
 ```
 
 ---

@@ -82,7 +82,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Precipitación acumulada (${_selectedHoursWindow}h): '
+            'Próximas ${hourlySlice.length} h desde ahora · '
+            'Precipitación acumulada: '
             '${accumulated != null ? '${accumulated.toStringAsFixed(1)} mm' : 'N/D'}'
             ' · Probabilidad máx.: ${maxProb != null ? '$maxProb%' : 'N/D'}',
             style: theme.textTheme.bodySmall?.copyWith(
