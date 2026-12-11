@@ -23,6 +23,7 @@
 - [x] **HU04 — Indicadores meteorológicos**: tarjetas visuales con unidades claras (`°C`, `%`, `mm`, `km/h`).
 - [x] **HU05 — Indicador experimental de riesgo**: reglas explicables (`normal`, `caution`, `elevated`, `insufficientData`) separadas estrictamente de alertas oficiales (`officialAlert` solo con boletín oficial INAMHI/SNGR).
 - [x] **HU06 — Recomendaciones preventivas**: acciones inmediatas por nivel + guía comunitaria Antes / Durante / Después + ECU 911.
+- [x] **HU07 — Mapa interactivo (OpenStreetMap)**: 4.ª pestaña `Mapa` (`RiskMapScreen` con `flutter_map` + `latlong2`), ubicación GPS/manual con halo de color según riesgo, marcadores de las 13 localidades ecuatorianas, consulta directa al tocar cualquier punto del mapa, capa activable de zonas referenciales históricas de El Niño (HU08 orientativo) y acceso directo al visor oficial de la SNGR.
 
 ---
 
@@ -35,7 +36,6 @@
 ---
 
 ## 4. Funcionalidades adicionales (post-MVP / si sobra tiempo)
-- [ ] Mapa interactivo con OpenStreetMap (HU07).
-- [ ] Capas geográficas de zonas vulnerables (HU08).
+- [ ] Capas GIS oficiales descargables de zonas vulnerables de la SNGR (HU08 avanzado — actualmente se muestran zonas referenciales históricas con aviso explícito + acceso directo al visor oficial SNGR).
 - [ ] Integración automatizada de alertas oficiales INAMHI/SNGR (HU09 — actualmente `OfficialSourcesService` mantiene `hasLiveOfficialFeed = false` y muestra referencias explícitas sin fabricar alertas).
 - [ ] Reportes comunitarios de inundaciones (HU10) y notificaciones push (HU11).

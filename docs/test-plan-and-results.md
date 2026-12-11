@@ -20,6 +20,7 @@
 | CP14 | Escenarios de geolocalización GPS (H03 / D-M02) | Cubre GPS desactivado, permiso denegado, denegado permanente, timeout, error genérico y lectura exitosa | `mobile/test/location_service_test.dart` |
 | CP15 | Cambio rápido de localidad sin race condition (H01 / D-M01) | Respuesta lenta anterior se descarta y prevalece la última localidad elegida | `mobile/test/widget_test.dart` |
 | CP16 | Enlaces oficiales INAMHI y SNGR clickeables (H06 / D-B02) | Tocar la tarjeta institucional invoca la apertura del portal oficial | `mobile/test/widget_test.dart` |
+| CP17 | Mapa interactivo OpenStreetMap y zonas de referencia (HU07 / HU08) | Renderiza mapa, controles, toggle de zonas El Niño, enlace a mapa SNGR y navegación a detalle | `mobile/test/widget_test.dart` |
 
 ---
 
@@ -46,10 +47,10 @@ Resultado final: 5/5 localidades validadas correctamente.
 
 ## 3. Evidencia de pruebas unitarias y de widgets Flutter (`flutter test`)
 
-Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-10** (tras corregir hallazgos de auditoría QA `D-M01`, `D-M02`, `D-B02`, `H02` y `D-B03`):
+Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-11** (incluyendo mapa interactivo OpenStreetMap `RiskMapScreen` y correcciones de auditoría QA):
 
 ```text
-00:00 +27: All tests passed!
+00:00 +28: All tests passed!
 ```
 
 - `mobile/test/location_service_test.dart` — 6/6 pruebas aprobadas (GPS off, denegado, denegado permanente, timeout, error sensor y éxito)
@@ -57,7 +58,7 @@ Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-10** (tras corregir
 - `mobile/test/risk_calculator_test.dart` — 8/8 pruebas aprobadas (incluye CP13: viento fuerte sin lluvia → precaución)
 - `mobile/test/weather_model_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/weather_service_test.dart` — 6/6 pruebas aprobadas
-- `mobile/test/widget_test.dart` — 3/3 pruebas de integración de pantallas (renderizado 3 pestañas, prevención de race condition H01 y apertura de portales oficiales H06) aprobadas sin errores de layout
+- `mobile/test/widget_test.dart` — 4/4 pruebas de integración de pantallas (4 pestañas Inicio/Pronóstico/Mapa/Alertas, prevención de race condition H01, apertura de portales oficiales H06 y mapa interactivo HU07) aprobadas sin errores de layout
 
 Para volver a ejecutarlas en cualquier equipo con Flutter SDK:
 

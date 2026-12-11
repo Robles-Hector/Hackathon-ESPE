@@ -21,8 +21,8 @@
 | HU04 | Visualizar indicadores meteorológicos | Alta | 3 | MVP | ✅ Implementada (pendiente pulido visual en dispositivo) |
 | HU05 | Identificar condiciones de posible riesgo (experimental) | Alta | 5 | MVP | ✅ Implementada y ajustada (PR #15: viento fuerte → precaución; umbrales documentados) |
 | HU06 | Mostrar recomendaciones preventivas | Alta | 2 | MVP | ✅ Implementada y probada |
-| HU07 | Visualizar mapa de ubicación (OpenStreetMap) | Media | 5 | Should have | ⬜ No implementada (fase posterior al MVP) |
-| HU08 | Consultar zonas vulnerables | Media | 5 | Should have | ⬜ No implementada (requiere capas geográficas validadas) |
+| HU07 | Visualizar mapa de ubicación (OpenStreetMap) | Media | 5 | Should have | ✅ Implementada (`RiskMapScreen` con `flutter_map`, 13 localidades, selección por toque y botón GPS) |
+| HU08 | Consultar zonas vulnerables | Media | 5 | Should have | 🟡 Capa orientativa de zonas históricas El Niño integrada + enlace directo al visor oficial SNGR (capas GIS oficiales pendientes) |
 | HU09 | Consultar alertas oficiales (INAMHI / SNGR) | Media | 5 | Should have | 🟡 Referencias oficiales explícitas integradas; sin feed API automático |
 | HU10 | Reportar inundaciones comunitarias | Baja | 8 | Could have | ⬜ Fuera del MVP |
 | HU11 | Recibir notificaciones push | Baja | 8 | Could have | ⬜ Fuera del MVP |

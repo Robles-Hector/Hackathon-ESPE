@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:alerta_nino/main.dart';
+import 'package:alerta_nino/models/location_model.dart';
 import 'package:alerta_nino/models/risk_assessment_model.dart';
 import 'package:alerta_nino/screens/alerts_screen.dart';
+import 'package:alerta_nino/screens/risk_map_screen.dart';
 import 'package:alerta_nino/services/official_sources_service.dart';
 import 'package:alerta_nino/services/weather_service.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +66,9 @@ void main() {
       }),
     );
 
-    await tester.pumpWidget(AlertaNinoApp(weatherService: mockService));
+    await tester.pumpWidget(
+      AlertaNinoApp(weatherService: mockService, showMapTiles: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Alerta Niño'), findsOneWidget);
@@ -77,6 +81,11 @@ void main() {
     await tester.tap(find.text('Pronóstico'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pronóstico para'), findsOneWidget);
+
+    await tester.tap(find.text('Mapa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zonas ref. El Niño'), findsOneWidget);
+    expect(find.text('Mapa oficial SNGR'), findsOneWidget);
 
     await tester.tap(find.text('Alertas'));
     await tester.pumpAndSettle();
@@ -130,7 +139,9 @@ void main() {
       }),
     );
 
-    await tester.pumpWidget(AlertaNinoApp(weatherService: mockService));
+    await tester.pumpWidget(
+      AlertaNinoApp(weatherService: mockService, showMapTiles: false),
+    );
     await tester.pumpAndSettle();
     expect(find.text('15.0 °C'), findsWidgets);
 
@@ -202,5 +213,67 @@ void main() {
 
     expect(launchedUris, hasLength(1));
     expect(launchedUris.first.toString(), 'https://servicios.inamhi.gob.ec/');
+  });
+
+  testWidgets('RiskMapScreen muestra controles, toggle de zonas y abre mapa SNGR (HU07)', (
+    WidgetTester tester,
+  ) async {
+    final openedUris = <Uri>[];
+    var detailPressed = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RiskMapScreen(
+            location: const AppLocation(
+              name: 'Guayaquil',
+              province: 'Guayas',
+              latitude: -2.1894,
+              longitude: -79.8891,
+            ),
+            weatherData: null,
+            riskAssessment: const RiskAssessment(
+              level: RiskLevel.caution,
+              label: 'Precaución (experimental)',
+              summary: 'Lluvia moderada prevista.',
+              factors: ['Probabilidad de lluvia alta.'],
+              isOfficialAlert: false,
+              disclaimer: 'Solo referencia experimental.',
+            ),
+            isLoading: false,
+            showTileLayer: false,
+            onSelectLocation: (_) {},
+            onRequestGps: () {},
+            onViewHomeDetails: () {
+              detailPressed = true;
+            },
+            onOpenOfficialMap: (uri) async {
+              openedUris.add(uri);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guayaquil, Guayas'), findsOneWidget);
+    expect(find.text('Zonas ref. El Niño'), findsOneWidget);
+    expect(find.text('Ver Ecuador'), findsOneWidget);
+
+    await tester.tap(find.text('Zonas ref. El Niño'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mapa oficial SNGR'));
+    await tester.pumpAndSettle();
+    expect(openedUris, hasLength(1));
+    expect(
+      openedUris.first.toString(),
+      'https://www.gestionderiesgos.gob.ec/monitoreo-de-inundaciones/',
+    );
+
+    await tester.tap(find.text('Detalle'));
+    await tester.pumpAndSettle();
+    expect(detailPressed, isTrue);
   });
 }
