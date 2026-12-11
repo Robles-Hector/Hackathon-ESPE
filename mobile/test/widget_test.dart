@@ -218,6 +218,19 @@ void main() {
 
     expect(launchedUris, hasLength(1));
     expect(launchedUris.first.toString(), 'https://servicios.inamhi.gob.ec/');
+
+    await tester.scrollUntilVisible(
+      find.text('Marcar 911'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Marcar 911'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcar 911'));
+    await tester.pumpAndSettle();
+
+    expect(launchedUris, hasLength(2));
+    expect(launchedUris.last.toString(), 'tel:911');
   });
 
   testWidgets('RiskMapScreen muestra controles, toggle de zonas y abre mapa SNGR (HU07)', (

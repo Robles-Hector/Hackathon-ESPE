@@ -53,6 +53,23 @@ class AlertsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _openEmergencyDialer(BuildContext context) async {
+    final uri = Uri(scheme: 'tel', path: '911');
+    final launched = onOpenPortal != null
+        ? await onOpenPortal!(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se pudo abrir la app de teléfono en este dispositivo. Marca manualmente el 911.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -415,18 +432,54 @@ class AlertsScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Card(
           elevation: 0,
-          color: Colors.blueGrey.shade50,
+          color: Colors.red.shade50,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: Colors.red.shade200),
           ),
-          child: const ListTile(
-            leading: Icon(Icons.emergency_outlined, color: Colors.red),
-            title: Text(
-              'Emergencias en Ecuador: ECU 911',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              'Ante inundaciones, deslizamientos o riesgo inminente, comuníquese inmediatamente al 9-1-1.',
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.emergency_outlined,
+                      color: Colors.red.shade700,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Emergencias en Ecuador: ECU 911',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Ante inundaciones, deslizamientos o riesgo inminente, comuníquese al 9-1-1. '
+                  'El botón abre el marcador con el 911 listo sin iniciar la llamada automáticamente.',
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.red.shade700,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () => _openEmergencyDialer(context),
+                    icon: const Icon(Icons.dialpad),
+                    label: const Text('Marcar 911'),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
