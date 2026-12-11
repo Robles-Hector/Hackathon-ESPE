@@ -7,7 +7,7 @@ import '../utils/weather_code_mapper.dart';
 import '../widgets/forecast_card.dart';
 
 /// Pantalla de pronóstico de precipitaciones por hora y próximos 3 días (HU03).
-class ForecastScreen extends StatefulWidget {
+class ForecastScreen extends StatelessWidget {
   final AppLocation location;
   final WeatherData? weatherData;
   final bool isLoading;
@@ -22,18 +22,11 @@ class ForecastScreen extends StatefulWidget {
   });
 
   @override
-  State<ForecastScreen> createState() => _ForecastScreenState();
-}
-
-class _ForecastScreenState extends State<ForecastScreen> {
-  int _selectedHoursWindow = 24;
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final data = widget.weatherData;
+    final data = weatherData;
 
-    if (widget.isLoading && data == null) {
+    if (isLoading && data == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -52,7 +45,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: widget.onRefresh,
+                onPressed: onRefresh,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Actualizar pronóstico'),
               ),
@@ -62,32 +55,18 @@ class _ForecastScreenState extends State<ForecastScreen> {
       );
     }
 
-    final hourlySlice = data.nextHours(_selectedHoursWindow);
-    final accumulated =
-        data.accumulatedPrecipitationNextHours(_selectedHoursWindow);
-    final maxProb =
-        data.maxPrecipitationProbabilityNextHours(_selectedHoursWindow);
+    final hourlySlice = data.nextHours(72);
 
     return RefreshIndicator(
-      onRefresh: widget.onRefresh,
+      onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Pronóstico para ${widget.location.displayName}',
+            'Pronóstico para ${location.displayName}',
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Próximas ${hourlySlice.length} h desde ahora · '
-            'Precipitación acumulada: '
-            '${accumulated != null ? '${accumulated.toStringAsFixed(1)} mm' : 'N/D'}'
-            ' · Probabilidad máx.: ${maxProb != null ? '$maxProb%' : 'N/D'}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           if (data.daily.isNotEmpty) ...[
@@ -113,28 +92,11 @@ class _ForecastScreenState extends State<ForecastScreen> {
             ),
           ],
           const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Detalle por hora',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 24, label: Text('24 h')),
-                  ButtonSegment(value: 72, label: Text('3 días')),
-                ],
-                selected: {_selectedHoursWindow},
-                onSelectionChanged: (selection) {
-                  setState(() {
-                    _selectedHoursWindow = selection.first;
-                  });
-                },
-              ),
-            ],
+          Text(
+            'Detalle por hora',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 12),
           ...hourlySlice.map((item) => ForecastCard(forecast: item)),

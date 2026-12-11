@@ -86,6 +86,9 @@ void main() {
     await tester.tap(find.text('Pronóstico'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pronóstico para'), findsOneWidget);
+    expect(find.text('24 h'), findsNothing);
+    expect(find.text('3 días'), findsNothing);
+    expect(find.textContaining('desde ahora'), findsNothing);
 
     await tester.tap(find.text('Mapa'));
     await tester.pumpAndSettle();
@@ -278,6 +281,19 @@ void main() {
     expect(find.text('Guayaquil, Guayas'), findsOneWidget);
     expect(find.text('Zonas ref. El Niño'), findsOneWidget);
     expect(find.text('Ver Ecuador'), findsOneWidget);
+    expect(find.byTooltip('Orientar mapa al norte'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Orientar mapa al norte'));
+    await tester.pumpAndSettle();
+
+    // Colapsar y expandir la tarjeta inferior estilo Google Maps
+    await tester.tap(find.text('Guayaquil, Guayas'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
+
+    await tester.tap(find.text('Guayaquil, Guayas'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
 
     await tester.tap(find.text('Zonas ref. El Niño'));
     await tester.pumpAndSettle();

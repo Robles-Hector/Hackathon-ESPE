@@ -23,6 +23,7 @@
 | CP17 | Mapa interactivo OpenStreetMap y zonas de referencia (HU07 / HU08) | Renderiza mapa, controles, toggle de zonas El Niño, listado `VulnerableZonesSheet`, enlace a mapa SNGR y navegación a detalle | `mobile/test/widget_test.dart` |
 | CP18 | Reportes comunitarios locales (HU10) | Formulario guarda reporte persistido en `shared_preferences`, aparece en mapa y en `Alertas` como *Reporte ciudadano (no oficial)* | `mobile/test/local_storage_service_test.dart`, `mobile/test/widget_test.dart` |
 | CP19 | Avisos preventivos locales (HU11) e historial de consultas | Persiste preferencias de avisos, evalúa umbrales y deduplica historial reciente | `mobile/test/local_storage_service_test.dart` |
+| CP20 | Monitoreo silencioso en segundo plano (~25 min) y notificaciones nativas reemplazables | No notifica al teléfono si está en primer plano; cuando está fuera reemplaza notificación única (ID 1001) y la limpia al normalizarse | `mobile/test/background_weather_monitor_test.dart` |
 
 ---
 
@@ -49,19 +50,20 @@ Resultado final: 5/5 localidades validadas correctamente.
 
 ## 3. Evidencia de pruebas unitarias y de widgets Flutter (`flutter test`)
 
-Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-11** (HU01–HU11 completos + mapa OpenStreetMap + historial + correcciones QA):
+Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-11** (HU01–HU11 completos + mapa mejorado + notificaciones nativas Android + WorkManager 25 min):
 
 ```text
-00:00 +32: All tests passed!
+00:00 +36: All tests passed!
 ```
 
+- `mobile/test/background_weather_monitor_test.dart` — 4/4 pruebas aprobadas (desactivado, en primer plano, fuera de app con alerta reemplazable y limpieza al normalizarse)
 - `mobile/test/local_storage_service_test.dart` — 3/3 pruebas aprobadas (HU10 reportes, historial de consultas y HU11 preferencias de avisos)
 - `mobile/test/location_service_test.dart` — 6/6 pruebas aprobadas (GPS off, denegado, denegado permanente, timeout, error sensor y éxito)
 - `mobile/test/prevention_recommendations_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/risk_calculator_test.dart` — 8/8 pruebas aprobadas (incluye CP13: viento fuerte sin lluvia → precaución)
 - `mobile/test/weather_model_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/weather_service_test.dart` — 6/6 pruebas aprobadas
-- `mobile/test/widget_test.dart` — 5/5 pruebas de integración de pantallas (4 pestañas, race condition H01, enlaces oficiales H06, mapa HU07/HU08 y reporte comunitario HU10) aprobadas sin errores de layout
+- `mobile/test/widget_test.dart` — 5/5 pruebas de integración de pantallas (4 pestañas, Pronóstico limpio, Mapa con brújula/colapsable/HU07/HU08, ECU 911 `tel:911`, H01 race condition y HU10 reporte comunitario) aprobadas sin errores de layout
 
 Para volver a ejecutarlas en cualquier equipo con Flutter SDK:
 

@@ -209,7 +209,7 @@ class AlertsScreen extends StatelessWidget {
         RiskIndicator(assessment: riskAssessment),
         const SizedBox(height: 16),
         Text(
-          'Avisos preventivos locales (HU11)',
+          'Avisos y notificaciones preventivas (HU11)',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -224,10 +224,9 @@ class AlertsScreen extends StatelessWidget {
           child: Column(
             children: [
               SwitchListTile(
-                title: const Text('Activar avisos preventivos en la app'),
+                title: const Text('Activar notificaciones preventivas'),
                 subtitle: const Text(
-                  'Muestra alertas locales al consultar condiciones elevadas. '
-                  'Las notificaciones push remotas requieren servidor/Firebase.',
+                  'Dentro de la app muestra un aviso interno. Fuera de la app consulta silenciosamente cada ~25 min (solo con internet) y envía una única notificación no acumulable al teléfono.',
                 ),
                 value: alertPreferences.enabled,
                 onChanged: onUpdateAlertPreferences == null
