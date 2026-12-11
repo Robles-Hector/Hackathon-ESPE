@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -13,14 +15,12 @@ import '../widgets/vulnerable_zones_sheet.dart';
 
 /// Pantalla de mapa interactivo con OpenStreetMap (HU07, HU08 y pines HU10).
 ///
-/// Permite:
-/// - Visualizar la ubicación actual (GPS o localidad seleccionada) con un halo
-///   del color del indicador experimental vigente.
-/// - Tocar cualquiera de las 13 localidades ecuatorianas o cualquier punto del
-///   mapa para consultar su clima y riesgo en Open-Meteo al instante.
-/// - Activar/desactivar y consultar zonas referenciales históricas de El Niño
-///   (claramente diferenciadas de las capas oficiales de la SNGR) y abrir el visor oficial.
-/// - Visualizar y registrar reportes ciudadanos locales (HU10).
+/// Características:
+/// - Marcadores fijos (no rotan al girar el mapa gracias a `rotate: true`).
+/// - Botón de brújula para reorientar automáticamente el mapa al norte.
+/// - Panel inferior colapsable estilo Google Maps (por toque o gesto vertical).
+/// - Toque en cualquier ciudad o punto del mapa para consultar Open-Meteo.
+/// - Capa activable de zonas referenciales históricas de El Niño y reportes HU10.
 class RiskMapScreen extends StatefulWidget {
   final AppLocation location;
   final WeatherData? weatherData;
@@ -60,7 +60,9 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
 
   final MapController _mapController = MapController();
   bool _showReferenceZones = true;
+  bool _isSummaryExpanded = true;
   bool _mapReady = false;
+  double _mapRotationDeg = 0.0;
 
   LatLng get _selectedLatLng =>
       LatLng(widget.location.latitude, widget.location.longitude);
@@ -83,6 +85,14 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
   void _fitEcuador() {
     if (!_mapReady) return;
     _mapController.move(_ecuadorCenter, _countryZoom);
+  }
+
+  void _orientNorth() {
+    if (!_mapReady) return;
+    _mapController.rotate(0.0);
+    setState(() {
+      _mapRotationDeg = 0.0;
+    });
   }
 
   Future<void> _openSngrMap() async {
@@ -131,6 +141,25 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
       longitude: double.parse(point.longitude.toStringAsFixed(4)),
     );
     widget.onSelectLocation(customLocation);
+  }
+
+  void _toggleSummaryCard() {
+    setState(() {
+      _isSummaryExpanded = !_isSummaryExpanded;
+    });
+  }
+
+  void _handleSummaryVerticalDrag(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity > 180 && _isSummaryExpanded) {
+      setState(() {
+        _isSummaryExpanded = false;
+      });
+    } else if (velocity < -180 && !_isSummaryExpanded) {
+      setState(() {
+        _isSummaryExpanded = true;
+      });
+    }
   }
 
   Color _colorForRisk(RiskLevel level) {
@@ -194,6 +223,7 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
           point: LatLng(loc.latitude, loc.longitude),
           width: isSelected ? 46 : 36,
           height: isSelected ? 46 : 36,
+          rotate: true,
           child: Tooltip(
             message: loc.displayName,
             child: GestureDetector(
@@ -233,6 +263,7 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
           point: _selectedLatLng,
           width: 46,
           height: 46,
+          rotate: true,
           child: Tooltip(
             message: widget.location.displayName,
             child: Container(
@@ -263,6 +294,7 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
           point: LatLng(report.latitude, report.longitude),
           width: 40,
           height: 40,
+          rotate: true,
           child: Tooltip(
             message: 'Reporte ciudadano: ${report.severity.label}',
             child: GestureDetector(
@@ -304,6 +336,13 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
             onMapReady: () {
               _mapReady = true;
             },
+            onPositionChanged: (camera, hasGesture) {
+              if ((camera.rotation - _mapRotationDeg).abs() > 0.5) {
+                setState(() {
+                  _mapRotationDeg = camera.rotation;
+                });
+              }
+            },
             onTap: _handleMapTap,
           ),
           children: [
@@ -313,14 +352,17 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
                 userAgentPackageName: 'ec.edu.espe.alertanino.alerta_nino',
               ),
             CircleLayer(circles: circles),
-            MarkerLayer(markers: markers),
+            MarkerLayer(
+              markers: markers,
+              rotate: true,
+            ),
             const SimpleAttributionWidget(
               source: Text('© OpenStreetMap contributors'),
               alignment: Alignment.topLeft,
             ),
           ],
         ),
-        // Barra superior flotante: instrucciones rápidas y toggle de zonas
+        // Barra superior flotante: capas y acceso rápido a Ecuador/Zonas
         Positioned(
           top: 12,
           left: 12,
@@ -361,12 +403,24 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
             ],
           ),
         ),
-        // Botones flotantes a la derecha (Reportar, Centrar y GPS)
-        Positioned(
+        // Botones flotantes a la derecha (Brújula al Norte, Reportar, Centrar y GPS)
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
           right: 12,
-          bottom: 196,
+          bottom: _isSummaryExpanded ? 210 : 88,
           child: Column(
             children: [
+              FloatingActionButton.small(
+                heroTag: 'map_north_btn',
+                tooltip: 'Orientar mapa al norte',
+                onPressed: _orientNorth,
+                child: Transform.rotate(
+                  angle: _mapRotationDeg * math.pi / 180,
+                  child: const Icon(Icons.explore_outlined),
+                ),
+              ),
+              const SizedBox(height: 8),
               if (widget.onOpenReportForm != null) ...[
                 FloatingActionButton.small(
                   heroTag: 'map_report_btn',
@@ -394,100 +448,155 @@ class _RiskMapScreenState extends State<RiskMapScreen> {
             ],
           ),
         ),
-        // Tarjeta inferior con resumen de la ubicación seleccionada
+        // Tarjeta inferior colapsable estilo Google Maps
         Positioned(
           left: 12,
           right: 12,
           bottom: 12,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: riskColor, width: 1.5),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: riskColor,
-                          shape: BoxShape.circle,
+          child: GestureDetector(
+            onVerticalDragEnd: _handleSummaryVerticalDrag,
+            child: Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: riskColor, width: 1.5),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Manija superior (handle) tocable para colapsar/expandir
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _toggleSummaryCard,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Column(
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 38,
+                                height: 4,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.outlineVariant,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: riskColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    widget.location.displayName,
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (widget.isLoading)
+                                  const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    current?.temperature2m != null
+                                        ? '${current!.temperature2m!.toStringAsFixed(1)} °C'
+                                        : '-- °C',
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  _isSummaryExpanded
+                                      ? Icons.keyboard_arrow_down
+                                      : Icons.keyboard_arrow_up,
+                                  semanticLabel: _isSummaryExpanded
+                                      ? 'Colapsar resumen'
+                                      : 'Expandir resumen',
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          widget.location.displayName,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (widget.isLoading)
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      else
-                        Text(
-                          current?.temperature2m != null
-                              ? '${current!.temperature2m!.toStringAsFixed(1)} °C'
-                              : '-- °C',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${widget.riskAssessment.label} · '
-                    'Lluvia: ${current?.precipitation != null ? '${current!.precipitation!.toStringAsFixed(1)} mm' : 'N/D'} · '
-                    'Coord.: ${widget.location.formattedCoordinates}',
-                    style: theme.textTheme.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Toca cualquier ciudad o punto del mapa para consultar Open-Meteo. '
-                    '${EcuadorVulnerableZones.disclaimer}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 11,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _openSngrMap,
-                          icon: const Icon(Icons.open_in_new, size: 16),
-                          label: const Text('Mapa oficial SNGR'),
-                        ),
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 200),
+                      crossFadeState: _isSummaryExpanded
+                          ? CrossFadeState.showFirst
+                          : CrossFadeState.showSecond,
+                      secondChild: const SizedBox.shrink(),
+                      firstChild: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 6),
+                          Text(
+                            '${widget.riskAssessment.label} · '
+                            'Lluvia: ${current?.precipitation != null ? '${current!.precipitation!.toStringAsFixed(1)} mm' : 'N/D'} · '
+                            'Coord.: ${widget.location.formattedCoordinates}',
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Toca cualquier ciudad o punto del mapa para consultar Open-Meteo. '
+                            '${EcuadorVulnerableZones.disclaimer}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _openSngrMap,
+                                  icon: const Icon(Icons.open_in_new, size: 16),
+                                  label: const Text('Mapa oficial SNGR'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton.icon(
+                                onPressed: widget.onViewHomeDetails,
+                                icon: const Icon(
+                                  Icons.analytics_outlined,
+                                  size: 16,
+                                ),
+                                label: const Text('Detalle'),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      FilledButton.icon(
-                        onPressed: widget.onViewHomeDetails,
-                        icon: const Icon(Icons.analytics_outlined, size: 16),
-                        label: const Text('Detalle'),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

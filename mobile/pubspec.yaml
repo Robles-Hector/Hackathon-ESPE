@@ -18,6 +18,8 @@ dependencies:
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
   shared_preferences: ^2.3.3
+  flutter_local_notifications: ^23.0.4
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

@@ -11,8 +11,10 @@ import 'screens/alerts_screen.dart';
 import 'screens/forecast_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/risk_map_screen.dart';
+import 'services/background_weather_monitor.dart';
 import 'services/local_storage_service.dart';
 import 'services/location_service.dart';
+import 'services/notification_service.dart';
 import 'services/official_sources_service.dart';
 import 'services/weather_service.dart';
 import 'utils/ecuador_locations.dart';
@@ -20,7 +22,11 @@ import 'utils/risk_calculator.dart';
 import 'widgets/community_report_sheet.dart';
 import 'widgets/location_selector_sheet.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const storage = LocalStorageService();
+  final prefs = await storage.loadAlertPreferences();
+  await BackgroundWeatherMonitor.initializeAndSchedule(enabled: prefs.enabled);
   runApp(const AlertaNinoApp());
 }
 
@@ -83,11 +89,12 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   late final WeatherService _weatherService;
   late final LocationService _locationService;
   late final OfficialSourcesService _officialSourcesService;
   late final LocalStorageService _localStorageService;
+  final NotificationService _notificationService = NotificationService();
   late final bool _ownsWeatherService;
   final RiskCalculator _riskCalculator = const RiskCalculator();
 
@@ -109,6 +116,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ownsWeatherService = widget.weatherService == null;
     _weatherService = widget.weatherService ?? WeatherService();
     _locationService = widget.locationService ?? const LocationService();
@@ -116,8 +124,22 @@ class _MainShellState extends State<MainShell> {
         widget.officialSourcesService ?? const OfficialSourcesService();
     _localStorageService =
         widget.localStorageService ?? const LocalStorageService();
+    _localStorageService.setAppInForeground(true);
+    _notificationService.requestPermissionIfNeeded();
+    _notificationService.clearWeatherAlert();
     _hydrateLocalData();
     _loadDataForLocation(_currentLocation);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final inForeground = state == AppLifecycleState.resumed;
+    _localStorageService.setAppInForeground(inForeground);
+    if (inForeground) {
+      // Al volver dentro de la app, limpiamos la notificación del teléfono
+      // para mostrar únicamente el banner interno.
+      _notificationService.clearWeatherAlert();
+    }
   }
 
   Future<void> _hydrateLocalData() async {
@@ -136,6 +158,8 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _localStorageService.setAppInForeground(false);
     if (_ownsWeatherService) {
       _weatherService.dispose();
     }
@@ -144,6 +168,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _loadDataForLocation(AppLocation location) async {
     final requestId = ++_latestRequestId;
+    _localStorageService.saveMonitoredLocation(location);
 
     setState(() {
       _currentLocation = location;
@@ -288,6 +313,13 @@ class _MainShellState extends State<MainShell> {
       }
     });
     await _localStorageService.saveAlertPreferences(updated);
+    if (updated.enabled) {
+      await _notificationService.requestPermissionIfNeeded();
+      await BackgroundWeatherMonitor.registerPeriodicSync();
+    } else {
+      await BackgroundWeatherMonitor.cancelPeriodicSync();
+      await _notificationService.clearWeatherAlert();
+    }
   }
 
   @override
