@@ -17,10 +17,13 @@
    - Abrir el selector de ubicación y cambiar a una ciudad costera (ej. **Guayaquil** o **Babahoyo**) para demostrar el cambio dinámico del indicador experimental y sus factores explicados.
 2. **Pantalla Pronóstico**:
    - Mostrar el resumen de los próximos 3 días y el detalle horario (`24 h` / `3 días`) con milímetros de lluvia y probabilidad.
-3. **Pantalla Alertas y Prevención**:
-   - Mostrar la separación explícita entre **Alertas oficiales (INAMHI / SNGR)** y el **Indicador experimental**.
+3. **Pantalla Mapa (OpenStreetMap)**:
+   - Mostrar la ubicación actual con halo del color del indicador experimental y la capa activable **"Zonas ref. El Niño"** (aclarando que son zonas referenciales históricas y mostrando el botón directo al **Mapa oficial SNGR**).
+   - Tocar una ciudad costera (ej. Guayaquil o Babahoyo) o cualquier punto del mapa de Ecuador para demostrar la consulta instantánea a Open-Meteo por coordenadas.
+4. **Pantalla Alertas y Prevención**:
+   - Mostrar la separación explícita entre **Alertas oficiales (INAMHI / SNGR)** (con enlaces directos clickeables) y el **Indicador experimental**.
    - Desplegar la guía comunitaria **Antes / Durante / Después** y el acceso informativo al **ECU 911**.
-4. **Resiliencia ante errores** (opcional si hay tiempo):
+5. **Resiliencia ante errores** (opcional si hay tiempo):
    - Desactivar brevemente internet (modo avión) y actualizar para mostrar que la app no se bloquea, muestra un aviso claro y pasa el indicador a **`Sin información suficiente`**.
 
 ### Minuto 3:45 – 4:30 | Ingeniería, Scrum y Calidad

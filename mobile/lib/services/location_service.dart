@@ -20,7 +20,36 @@ class LocationServiceException implements Exception {
 
 /// Servicio de geolocalización para obtener coordenadas GPS del dispositivo (HU02).
 class LocationService {
-  const LocationService();
+  final Future<bool> Function() _isLocationServiceEnabled;
+  final Future<LocationPermission> Function() _checkPermission;
+  final Future<LocationPermission> Function() _requestPermission;
+  final Future<Position> Function(LocationSettings settings) _getCurrentPosition;
+
+  const LocationService({
+    Future<bool> Function()? isLocationServiceEnabled,
+    Future<LocationPermission> Function()? checkPermission,
+    Future<LocationPermission> Function()? requestPermission,
+    Future<Position> Function(LocationSettings settings)? getCurrentPosition,
+  })  : _isLocationServiceEnabled =
+            isLocationServiceEnabled ?? _defaultIsLocationServiceEnabled,
+        _checkPermission = checkPermission ?? _defaultCheckPermission,
+        _requestPermission = requestPermission ?? _defaultRequestPermission,
+        _getCurrentPosition =
+            getCurrentPosition ?? _defaultGetCurrentPosition;
+
+  static Future<bool> _defaultIsLocationServiceEnabled() =>
+      Geolocator.isLocationServiceEnabled();
+
+  static Future<LocationPermission> _defaultCheckPermission() =>
+      Geolocator.checkPermission();
+
+  static Future<LocationPermission> _defaultRequestPermission() =>
+      Geolocator.requestPermission();
+
+  static Future<Position> _defaultGetCurrentPosition(
+    LocationSettings settings,
+  ) =>
+      Geolocator.getCurrentPosition(locationSettings: settings);
 
   /// Solicita permisos de ubicación y devuelve la posición actual del usuario.
   /// Si el GPS está deshabilitado o el usuario niega el permiso, lanza
@@ -28,7 +57,7 @@ class LocationService {
   Future<AppLocation> getCurrentLocation({
     Duration timeout = const Duration(seconds: 10),
   }) async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await _isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw const LocationServiceException(
         message:
@@ -36,9 +65,9 @@ class LocationService {
       );
     }
 
-    var permission = await Geolocator.checkPermission();
+    var permission = await _checkPermission();
     if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+      permission = await _requestPermission();
       if (permission == LocationPermission.denied) {
         throw const LocationServiceException(
           message:
@@ -56,8 +85,8 @@ class LocationService {
     }
 
     try {
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+      final position = await _getCurrentPosition(
+        const LocationSettings(
           accuracy: LocationAccuracy.medium,
         ),
       ).timeout(timeout);

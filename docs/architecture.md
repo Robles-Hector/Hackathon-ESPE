@@ -6,7 +6,7 @@ Para maximizar la entrega de un **MVP funcional en el hackathon**, **Alerta Niñ
 
 ```mermaid
 flowchart TD
-    UI["Pantallas Flutter<br/>(HomeScreen · ForecastScreen · AlertsScreen)"]
+    UI["Pantallas Flutter<br/>(HomeScreen · ForecastScreen · RiskMapScreen · AlertsScreen)"]
     Shell["MainShell (Estado e integración)"]
     LocSvc["LocationService (Geolocator GPS)<br/>+ EcuadorLocations (Selección manual)"]
     WeatherSvc["WeatherService (HTTP Open-Meteo)"]
@@ -14,8 +14,10 @@ flowchart TD
     RiskCalc["RiskCalculator<br/>(Indicador experimental + alertas oficiales)"]
     Prev["PreventionRecommendations<br/>(Guía Antes / Durante / Después)"]
     OpenMeteo[("API Open-Meteo<br/>/v1/forecast")]
+    OSM[("OpenStreetMap<br/>flutter_map")]
 
     UI <--> Shell
+    UI <--> OSM
     Shell --> LocSvc
     Shell --> WeatherSvc
     Shell --> OfficialSvc
