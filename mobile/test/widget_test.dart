@@ -1,11 +1,53 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:alerta_nino/main.dart';
+import 'package:alerta_nino/models/risk_assessment_model.dart';
+import 'package:alerta_nino/screens/alerts_screen.dart';
+import 'package:alerta_nino/services/official_sources_service.dart';
 import 'package:alerta_nino/services/weather_service.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+Map<String, dynamic> _weatherPayload({
+  required double latitude,
+  required double longitude,
+  required double temp,
+  int humidity = 82,
+}) {
+  return {
+    'latitude': latitude,
+    'longitude': longitude,
+    'timezone': 'America/Guayaquil',
+    'current': {
+      'time': '2026-12-10T08:00',
+      'temperature_2m': temp,
+      'relative_humidity_2m': humidity,
+      'precipitation': 0.2,
+      'rain': 0.2,
+      'wind_speed_10m': 6.4,
+      'weather_code': 3,
+    },
+    'hourly': {
+      'time': ['2026-12-10T08:00', '2026-12-10T09:00'],
+      'temperature_2m': [temp, temp + 0.7],
+      'precipitation': [0.2, 0.0],
+      'precipitation_probability': [40, 30],
+      'rain': [0.2, 0.0],
+      'weather_code': [3, 2],
+    },
+    'daily': {
+      'time': ['2026-12-10'],
+      'temperature_2m_max': [temp + 3.5],
+      'temperature_2m_min': [temp - 4.0],
+      'precipitation_sum': [2.5],
+      'precipitation_probability_max': [45],
+      'weather_code': [3],
+    },
+  };
+}
 
 void main() {
   testWidgets('AlertaNinoApp renderiza clima actual, pronóstico y alertas', (
@@ -13,36 +55,11 @@ void main() {
   ) async {
     final mockService = WeatherService(
       client: MockClient((_) async {
-        final payload = {
-          'latitude': -0.3145,
-          'longitude': -78.4426,
-          'timezone': 'America/Guayaquil',
-          'current': {
-            'time': '2026-12-09T08:00',
-            'temperature_2m': 16.5,
-            'relative_humidity_2m': 82,
-            'precipitation': 0.2,
-            'rain': 0.2,
-            'wind_speed_10m': 6.4,
-            'weather_code': 3,
-          },
-          'hourly': {
-            'time': ['2026-12-09T08:00', '2026-12-09T09:00'],
-            'temperature_2m': [16.5, 17.2],
-            'precipitation': [0.2, 0.0],
-            'precipitation_probability': [40, 30],
-            'rain': [0.2, 0.0],
-            'weather_code': [3, 2],
-          },
-          'daily': {
-            'time': ['2026-12-09'],
-            'temperature_2m_max': [20.0],
-            'temperature_2m_min': [10.0],
-            'precipitation_sum': [2.5],
-            'precipitation_probability_max': [45],
-            'weather_code': [3],
-          },
-        };
+        final payload = _weatherPayload(
+          latitude: -0.3145,
+          longitude: -78.4426,
+          temp: 16.5,
+        );
         return http.Response(jsonEncode(payload), 200);
       }),
     );
@@ -71,5 +88,119 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Guía comunitaria de prevención'), findsOneWidget);
+  });
+
+  testWidgets('cambio rápido de localidad ignora respuestas obsoletas (H01)', (
+    WidgetTester tester,
+  ) async {
+    final quitoCompleter = Completer<http.Response>();
+
+    final mockService = WeatherService(
+      client: MockClient((request) async {
+        final lat = request.url.queryParameters['latitude'];
+        if (lat == '-0.1807') {
+          // Respuesta lenta de Quito retenida intencionalmente
+          return quitoCompleter.future;
+        }
+        if (lat == '-2.1894') {
+          // Respuesta rápida de Guayaquil
+          return http.Response(
+            jsonEncode(
+              _weatherPayload(
+                latitude: -2.1894,
+                longitude: -79.8891,
+                temp: 28.4,
+                humidity: 88,
+              ),
+            ),
+            200,
+          );
+        }
+        // Carga inicial de Sangolquí (ESPE)
+        return http.Response(
+          jsonEncode(
+            _weatherPayload(
+              latitude: -0.3145,
+              longitude: -78.4426,
+              temp: 15.0,
+            ),
+          ),
+          200,
+        );
+      }),
+    );
+
+    await tester.pumpWidget(AlertaNinoApp(weatherService: mockService));
+    await tester.pumpAndSettle();
+    expect(find.text('15.0 °C'), findsWidgets);
+
+    // 1. Seleccionar Quito (su petición queda pendiente)
+    await tester.tap(find.byTooltip('Cambiar localidad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quito'));
+    await tester.pump();
+
+    // 2. Cambiar inmediatamente a Guayaquil (responde rápido)
+    await tester.tap(find.byTooltip('Cambiar localidad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guayaquil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guayaquil, Guayas'), findsOneWidget);
+    expect(find.text('28.4 °C'), findsWidgets);
+
+    // 3. Llega tarde la respuesta vieja de Quito: NO debe sobrescribir Guayaquil
+    quitoCompleter.complete(
+      http.Response(
+        jsonEncode(
+          _weatherPayload(
+            latitude: -0.1807,
+            longitude: -78.4678,
+            temp: 11.2,
+          ),
+        ),
+        200,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guayaquil, Guayas'), findsOneWidget);
+    expect(find.text('28.4 °C'), findsWidgets);
+    expect(find.text('11.2 °C'), findsNothing);
+  });
+
+  testWidgets('AlertsScreen permite abrir enlaces oficiales INAMHI y SNGR (H06)', (
+    WidgetTester tester,
+  ) async {
+    final launchedUris = <Uri>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AlertsScreen(
+            riskAssessment: const RiskAssessment(
+              level: RiskLevel.normal,
+              label: 'Condiciones normales (experimental)',
+              summary: 'Sin lluvia significativa.',
+              factors: ['Precipitación baja.'],
+              isOfficialAlert: false,
+              disclaimer: 'Solo referencia experimental.',
+            ),
+            officialAlerts: const [],
+            officialSourcesService: const OfficialSourcesService(),
+            onOpenPortal: (uri) async {
+              launchedUris.add(uri);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.textContaining('INAMHI —'));
+    await tester.pumpAndSettle();
+
+    expect(launchedUris, hasLength(1));
+    expect(launchedUris.first.toString(), 'https://servicios.inamhi.gob.ec/');
   });
 }

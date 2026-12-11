@@ -17,6 +17,9 @@
 | CP11 | Alerta oficial expirada | Se ignora la alerta vencida y se evalúa el pronóstico normalmente | `mobile/test/risk_calculator_test.dart` |
 | CP12 | Recomendaciones preventivas | Todos los niveles retornan acciones claras y la guía cubre Antes / Durante / Después | `mobile/test/prevention_recommendations_test.dart` |
 | CP13 | Viento fuerte (`>= 45 km/h`) sin lluvia relevante | Clasifica como `RiskLevel.caution` (Amarillo) y **no** activa `RiskLevel.elevated` (Naranja) | `mobile/test/risk_calculator_test.dart` |
+| CP14 | Escenarios de geolocalización GPS (H03 / D-M02) | Cubre GPS desactivado, permiso denegado, denegado permanente, timeout, error genérico y lectura exitosa | `mobile/test/location_service_test.dart` |
+| CP15 | Cambio rápido de localidad sin race condition (H01 / D-M01) | Respuesta lenta anterior se descarta y prevalece la última localidad elegida | `mobile/test/widget_test.dart` |
+| CP16 | Enlaces oficiales INAMHI y SNGR clickeables (H06 / D-B02) | Tocar la tarjeta institucional invoca la apertura del portal oficial | `mobile/test/widget_test.dart` |
 
 ---
 
@@ -43,17 +46,18 @@ Resultado final: 5/5 localidades validadas correctamente.
 
 ## 3. Evidencia de pruebas unitarias y de widgets Flutter (`flutter test`)
 
-Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-10** (incluyendo prueba de viento fuerte tras PR #15):
+Ejecutadas con **Flutter 3.50.2 / Dart 3.14.2** el **2026-12-10** (tras corregir hallazgos de auditoría QA `D-M01`, `D-M02`, `D-B02`, `H02` y `D-B03`):
 
 ```text
-00:00 +19: All tests passed!
+00:00 +27: All tests passed!
 ```
 
+- `mobile/test/location_service_test.dart` — 6/6 pruebas aprobadas (GPS off, denegado, denegado permanente, timeout, error sensor y éxito)
 - `mobile/test/prevention_recommendations_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/risk_calculator_test.dart` — 8/8 pruebas aprobadas (incluye CP13: viento fuerte sin lluvia → precaución)
 - `mobile/test/weather_model_test.dart` — 2/2 pruebas aprobadas
 - `mobile/test/weather_service_test.dart` — 6/6 pruebas aprobadas
-- `mobile/test/widget_test.dart` — 1/1 prueba de integración de pantallas (Inicio, Pronóstico y Alertas) aprobada sin errores de layout
+- `mobile/test/widget_test.dart` — 3/3 pruebas de integración de pantallas (renderizado 3 pestañas, prevención de race condition H01 y apertura de portales oficiales H06) aprobadas sin errores de layout
 
 Para volver a ejecutarlas en cualquier equipo con Flutter SDK:
 

@@ -10,8 +10,9 @@
 
 ## 1. Integraciones recientes en `main`
 - [x] Estructura base del MVP en Flutter (`mobile/` con Android y Web), integración con Open-Meteo, geolocalización + 13 localidades manuales, indicador experimental y guía preventiva.
-- [x] **PR #15 aprobado y fusionado** (`Lima-Angel` → `main`, commit `66ba7bc`): el viento fuerte (`>= 45 km/h`) sin lluvia relevante pasa a ser factor de **Precaución (Amarillo)** y ya no activa por sí solo **Atención elevada (Naranja)**.
-- [x] Pruebas unitarias y de widgets actualizadas (incluyendo prueba específica de viento fuerte sin lluvia) y justificación documentada de los umbrales experimentales de precipitación.
+- [x] **PR #15 y PR #16 fusionados en `main`**: ajuste de viento fuerte a precaución (Amarillo), prueba unitaria específica, justificación de umbrales y documentación sincronizada.
+- [x] **Auditoría QA en dispositivo físico (Xiaomi Redmi Note 12, Android 15)**: veredicto `LISTA CON OBSERVACIONES` (0 críticos, 0 altos, APK release 49.5 MB compilado).
+- [x] **Correcciones post-auditoría**: protección contra race condition en cambio rápido de localidad (`_latestRequestId`, D-M01), 6 pruebas unitarias para `LocationService` (D-M02), enlaces oficiales INAMHI/SNGR clickeables con `url_launcher` (D-B02) y mejoras cosméticas (`H02` / `D-B03`). Total: **27/27 pruebas Flutter aprobadas**.
 
 ---
 
