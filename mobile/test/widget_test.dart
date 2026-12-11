@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _weatherPayload({
   required double latitude,
@@ -52,6 +53,10 @@ Map<String, dynamic> _weatherPayload({
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('AlertaNinoApp renderiza clima actual, pronóstico y alertas', (
     WidgetTester tester,
   ) async {
@@ -275,5 +280,59 @@ void main() {
     await tester.tap(find.text('Detalle'));
     await tester.pumpAndSettle();
     expect(detailPressed, isTrue);
+  });
+
+  testWidgets('permite crear reporte comunitario (HU10) y ver zonas vulnerables (HU08)', (
+    WidgetTester tester,
+  ) async {
+    final mockService = WeatherService(
+      client: MockClient((_) async {
+        final payload = _weatherPayload(
+          latitude: -0.3145,
+          longitude: -78.4426,
+          temp: 16.0,
+        );
+        return http.Response(jsonEncode(payload), 200);
+      }),
+    );
+
+    await tester.pumpWidget(
+      AlertaNinoApp(weatherService: mockService, showMapTiles: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Ir a Mapa y abrir lista de zonas vulnerables (HU08)
+    await tester.tap(find.text('Mapa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Zonas ('));
+    await tester.pumpAndSettle();
+    expect(find.text('Zonas vulnerables referenciales (HU08)'), findsOneWidget);
+    await tester.tap(find.text('Babahoyo y cuenca del río Babahoyo'));
+    await tester.pumpAndSettle();
+
+    // Abrir formulario de reporte comunitario (HU10) desde el Mapa
+    await tester.tap(find.byTooltip('Reportar inundación (HU10)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reportar inundación o incidente (HU10)'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Calle principal con agua estancada frente al parque.',
+    );
+    await tester.tap(find.text('Guardar reporte comunitario'));
+    await tester.pumpAndSettle();
+
+    // Verificar que el reporte aparece en Alertas
+    await tester.tap(find.text('Alertas'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Calle principal con agua estancada'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.textContaining('Calle principal con agua estancada'),
+      findsOneWidget,
+    );
   });
 }

@@ -23,7 +23,11 @@
 - [x] **HU04 — Indicadores meteorológicos**: tarjetas visuales con unidades claras (`°C`, `%`, `mm`, `km/h`).
 - [x] **HU05 — Indicador experimental de riesgo**: reglas explicables (`normal`, `caution`, `elevated`, `insufficientData`) separadas estrictamente de alertas oficiales (`officialAlert` solo con boletín oficial INAMHI/SNGR).
 - [x] **HU06 — Recomendaciones preventivas**: acciones inmediatas por nivel + guía comunitaria Antes / Durante / Después + ECU 911.
-- [x] **HU07 — Mapa interactivo (OpenStreetMap)**: 4.ª pestaña `Mapa` (`RiskMapScreen` con `flutter_map` + `latlong2`), ubicación GPS/manual con halo de color según riesgo, marcadores de las 13 localidades ecuatorianas, consulta directa al tocar cualquier punto del mapa, capa activable de zonas referenciales históricas de El Niño (HU08 orientativo) y acceso directo al visor oficial de la SNGR.
+- [x] **HU07 — Mapa interactivo (OpenStreetMap)**: 4.ª pestaña `Mapa` (`RiskMapScreen` con `flutter_map` + `latlong2`), ubicación GPS/manual con halo de color según riesgo, marcadores de las 13 localidades ecuatorianas y consulta directa al tocar cualquier punto del mapa.
+- [x] **HU08 — Zonas vulnerables referenciales**: capa activable en el mapa + listado interactivo (`VulnerableZonesSheet`) con 6 cuencas/cantones históricamente monitoreados en El Niño y acceso directo al visor oficial de la SNGR.
+- [x] **HU09 — Fuentes oficiales (INAMHI / SNGR)**: tarjetas clickeables a ambos portales institucionales con transparencia explícita (`hasLiveOfficialFeed = false`, sin alertas fabricadas).
+- [x] **HU10 — Reportes comunitarios de inundaciones**: formulario `CommunityReportSheet`, persistencia local (`shared_preferences`), pines morados diferenciados en el mapa y lista con eliminación en `Alertas` (etiquetados como *Reporte ciudadano · No oficial*).
+- [x] **HU11 — Avisos preventivos locales + Historial de consultas**: switches configurables por nivel (Amarillo/Naranja) con `MaterialBanner` automático in-app (aclarando que push remoto requiere backend/Firebase) + historial reciente en `LocationSelectorSheet`.
 
 ---
 
@@ -35,7 +39,7 @@
 
 ---
 
-## 4. Funcionalidades adicionales (post-MVP / si sobra tiempo)
-- [ ] Capas GIS oficiales descargables de zonas vulnerables de la SNGR (HU08 avanzado — actualmente se muestran zonas referenciales históricas con aviso explícito + acceso directo al visor oficial SNGR).
-- [ ] Integración automatizada de alertas oficiales INAMHI/SNGR (HU09 — actualmente `OfficialSourcesService` mantiene `hasLiveOfficialFeed = false` y muestra referencias explícitas sin fabricar alertas).
-- [ ] Reportes comunitarios de inundaciones (HU10) y notificaciones push (HU11).
+## 4. Evolución futura con backend (post-hackathon)
+- [ ] Capas GIS oficiales descargables de zonas vulnerables de la SNGR (complemento a HU08).
+- [ ] Integración automatizada de alertas oficiales INAMHI/SNGR vía backend FastAPI (complemento a HU09).
+- [ ] Sincronización en la nube de reportes comunitarios (HU10) y notificaciones push remotas con Firebase Cloud Messaging (HU11).
