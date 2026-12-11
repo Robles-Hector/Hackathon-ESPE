@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/official_alert_model.dart';
 import '../models/risk_assessment_model.dart';
@@ -11,13 +12,32 @@ class AlertsScreen extends StatelessWidget {
   final RiskAssessment riskAssessment;
   final List<OfficialAlert> officialAlerts;
   final OfficialSourcesService officialSourcesService;
+  final Future<bool> Function(Uri uri)? onOpenPortal;
 
   const AlertsScreen({
     super.key,
     required this.riskAssessment,
     required this.officialAlerts,
     required this.officialSourcesService,
+    this.onOpenPortal,
   });
+
+  Future<void> _openOfficialPortal(BuildContext context, String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return;
+
+    final launched = onOpenPortal != null
+        ? await onOpenPortal!(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo abrir el portal oficial ($rawUrl).'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +119,7 @@ class AlertsScreen extends StatelessWidget {
               side: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
             child: ListTile(
+              onTap: () => _openOfficialPortal(context, ref.portalUrl),
               leading: CircleAvatar(
                 backgroundColor: theme.colorScheme.primaryContainer,
                 child: Text(
@@ -120,15 +141,28 @@ class AlertsScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 4),
                   Text(ref.description),
-                  const SizedBox(height: 4),
-                  SelectableText(
-                    ref.portalUrl,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          ref.portalUrl,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
+              ),
+              trailing: Icon(
+                Icons.open_in_new,
+                size: 18,
+                color: theme.colorScheme.primary,
               ),
             ),
           ),

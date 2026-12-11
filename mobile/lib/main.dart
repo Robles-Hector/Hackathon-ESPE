@@ -83,6 +83,7 @@ class _MainShellState extends State<MainShell> {
   );
   bool _isLoading = false;
   String? _errorMessage;
+  int _latestRequestId = 0;
 
   @override
   void initState() {
@@ -104,7 +105,10 @@ class _MainShellState extends State<MainShell> {
   }
 
   Future<void> _loadDataForLocation(AppLocation location) async {
+    final requestId = ++_latestRequestId;
+
     setState(() {
+      _currentLocation = location;
       _isLoading = true;
       _errorMessage = null;
     });
@@ -126,7 +130,7 @@ class _MainShellState extends State<MainShell> {
         officialAlerts: alerts,
       );
 
-      if (!mounted) return;
+      if (!mounted || requestId != _latestRequestId) return;
       setState(() {
         _currentLocation = location;
         _weatherData = weather;
@@ -135,7 +139,7 @@ class _MainShellState extends State<MainShell> {
         _isLoading = false;
       });
     } on WeatherServiceException catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _latestRequestId) return;
       setState(() {
         _weatherData = null;
         _riskAssessment = _riskCalculator.evaluate(
@@ -146,7 +150,7 @@ class _MainShellState extends State<MainShell> {
         _isLoading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestId != _latestRequestId) return;
       setState(() {
         _weatherData = null;
         _riskAssessment = _riskCalculator.evaluate(
