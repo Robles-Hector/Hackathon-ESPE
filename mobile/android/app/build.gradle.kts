@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "ec.edu.espe.alertanino.alerta_nino"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
